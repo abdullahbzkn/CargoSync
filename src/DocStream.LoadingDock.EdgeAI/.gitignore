@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+test.png
+data/queue/*.json
+data/queue/processed/
+data/queue/failed/
+data/camera_inbox/*
+!data/camera_inbox/.gitkeep
+data/camera_inbox/processed/
+data/review_queue/*
+!data/review_queue/.gitkeep
+data/review_queue/approved/
+data/review_queue/rejected/

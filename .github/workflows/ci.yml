@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Start stack
+        run: docker compose up -d --build --wait
+
+      - name: Install E2E dependencies
+        run: pip install httpx pillow
+
+      - name: Run E2E demo
+        run: python scripts/e2e_demo.py --api-url http://localhost:5095 --edge-url http://localhost:8000 --skip-folder-test
+
+      - name: Shutdown stack
+        if: always()
+        run: docker compose down -v

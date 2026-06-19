@@ -1,0 +1,65 @@
+## Build results
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.swp
+*~
+
+## .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.nupkg
+*.snupkg
+
+## Environment
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+## Docker
+docker-data/
+
+## Node / Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+## Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+## Edge-AI runtime data
+src/DocStream.LoadingDock.EdgeAI/data/queue/
+src/DocStream.LoadingDock.EdgeAI/data/review_queue/
+src/DocStream.LoadingDock.EdgeAI/data/camera_inbox/
+src/DocStream.LoadingDock.EdgeAI/data/demo_temp/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log
+
+## Scripts temp
+scripts/.e2e_tmp/
+
+## Demo assets (generated video; regenerate via scripts/prepare_demo_assets.py)
+docs/assets/*.mp4
+docs/assets/*.avi
+docs/assets/*.mov
+# PNG dosyalari commit edilir. Buyuk videolar icin opsiyonel: Git LFS
+# git lfs track "docs/assets/*.mp4"

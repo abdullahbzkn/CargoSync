@@ -1,0 +1,85 @@
+@DocStream.LoadingDock.Api_HostAddress = http://localhost:5095
+
+### Health
+GET {{DocStream.LoadingDock.Api_HostAddress}}/health
+Accept: application/json
+
+###
+
+### Create expected load (irsaliye kalemi)
+POST {{DocStream.LoadingDock.Api_HostAddress}}/api/expected-loads
+Content-Type: application/json
+
+{
+  "shipmentNumber": "SHP-001",
+  "productCode": "PAL-001",
+  "batchNumber": "BATCH-01",
+  "quantity": 10
+}
+
+###
+
+### Get pending expected loads by shipment
+GET {{DocStream.LoadingDock.Api_HostAddress}}/api/expected-loads?shipmentNumber=SHP-001
+Accept: application/json
+
+###
+
+### List all pending expected loads
+GET {{DocStream.LoadingDock.Api_HostAddress}}/api/expected-loads
+Accept: application/json
+
+###
+
+### Delete expected load by id
+DELETE {{DocStream.LoadingDock.Api_HostAddress}}/api/expected-loads/{{expectedLoadId}}
+Accept: application/json
+
+###
+
+### Clear all pending expected loads
+DELETE {{DocStream.LoadingDock.Api_HostAddress}}/api/expected-loads/clear
+Accept: application/json
+
+###
+
+### List scanned load history
+GET {{DocStream.LoadingDock.Api_HostAddress}}/api/scanned-loads?limit=100
+Accept: application/json
+
+###
+
+### Get latest scanned load
+GET {{DocStream.LoadingDock.Api_HostAddress}}/api/scanned-loads/latest
+Accept: application/json
+
+###
+
+### Process scanned load (match / mismatch)
+POST {{DocStream.LoadingDock.Api_HostAddress}}/api/scanned-loads
+Content-Type: application/json
+
+{
+  "shipmentNumber": "SHP-001",
+  "productCode": "PAL-001",
+  "batchNumber": "BATCH-01",
+  "quantity": 10,
+  "cameraId": "CAM-DOCK-01",
+  "rawOcrText": "PAL-001 BATCH-01 QTY:10"
+}
+
+###
+
+### Mismatch test - wrong product
+POST {{DocStream.LoadingDock.Api_HostAddress}}/api/scanned-loads
+Content-Type: application/json
+
+{
+  "shipmentNumber": "SHP-001",
+  "productCode": "PAL-999",
+  "batchNumber": "BATCH-01",
+  "quantity": 10,
+  "cameraId": "CAM-DOCK-01"
+}
+
+###

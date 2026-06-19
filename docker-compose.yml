@@ -1,0 +1,115 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: docstream-postgres
+    environment:
+      POSTGRES_DB: docstream
+      POSTGRES_USER: docstream
+      POSTGRES_PASSWORD: docstream
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docstream -d docstream"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: docstream-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/DocStream.LoadingDock.Api/Dockerfile
+    container_name: docstream-api
+    ports:
+      - "5095:5095"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5095/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    container_name: docstream-frontend
+    working_dir: /app
+    volumes:
+      - ./src/DocStream.LoadingDock.Web:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:5095
+      VITE_EDGE_URL: http://localhost:8000
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  edge-ai:
+    build:
+      context: ./src/DocStream.LoadingDock.EdgeAI
+      args:
+        INSTALL_EASYOCR: "true"
+    container_name: docstream-edge-ai
+    ports:
+      - "8000:8000"
+    environment:
+      API_BASE_URL: http://api:5095
+      QUEUE_DIR: /app/data/queue
+      REVIEW_QUEUE_DIR: /app/data/review_queue
+      CAMERA_WATCH_DIR: /app/data/camera_inbox
+      DEMO_TEMP_DIR: /app/data/demo_temp
+      DEMO_VIDEO_FPS: "3"
+      DEMO_VIDEO_TOP_FRAMES: "8"
+      OCR_ENGINE: tesseract
+      OCR_ENGINE_VIDEO: easyocr
+      OCR_MIN_CONFIDENCE: "0.75"
+      CAMERA_WATCH_ENABLED: "true"
+      CAMERA_WATCH_INTERVAL_SECONDS: 5
+    volumes:
+      - ./src/DocStream.LoadingDock.EdgeAI/data/queue:/app/data/queue
+      - ./src/DocStream.LoadingDock.EdgeAI/data/review_queue:/app/data/review_queue
+      - ./src/DocStream.LoadingDock.EdgeAI/data/camera_inbox:/app/data/camera_inbox
+      - ./data/demo_temp:/app/data/demo_temp
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  frontend_node_modules:
